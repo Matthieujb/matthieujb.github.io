@@ -1,4 +1,4 @@
-const CACHE='brigade36-pwa-v19-gabarit-dossiers';
+const CACHE='brigade36-pwa-v20-lieux-pieces';
 const SHELL=['./','./index.html','./manifest.webmanifest','./icons/icon.svg','./game-extension.js','./score.js','./interrogations.js','./assets/noir-mineral/noir-mineral.css','./assets/noir-mineral/theme.js','./assets/noir-mineral/bureau.js','./assets/noir-mineral/reseau.js','./assets/noir-mineral/icons/bureau.svg','./assets/noir-mineral/icons/enquetes.svg','./assets/noir-mineral/icons/dossier.svg','./assets/noir-mineral/icons/profil.svg','./assets/noir-mineral/fonts/barlow-condensed-bold.woff2','./assets/noir-mineral/fonts/ibm-plex-sans.woff2','./assets/noir-mineral/fonts/ibm-plex-mono.woff2'];
 const COVERS=['./assets/noir-mineral/boulangerie/boulangerie.webp', ...[
  'villa-mirabelle','dame-au-miroir','black-out-au-gala','dernier-manuscrit','testament-vidal'

@@ -457,11 +457,24 @@ const nmIcon=(name)=>`<span aria-hidden="true" class="nm-icon nm-${name}"></span
 const bakeryPictures={porte:'porte-de-service',cles:'registre-des-cles',traces:'traces-dans-la-farine'};
 const nmPhoto=(src,kind)=>src?`<img class="nm-photo nm-photo--${kind}" src="${src}" alt="" loading="lazy" decoding="async">`:'';
 const noirProofs={
- f2:['coffret','vin','livre'],
+ f1:['caisse','camera'],
+ f2:['coffret','vin','livre','terre','verres'],
  m1:['cadre','pigment','billet'],
- m2:['coffre','disj','gants'],
- c1:['echelle','tisane','boite'],
- c2:['stylo','agenda','encrier']
+ m2:['coffre','disj','gants','trousseau','photos'],
+ c1:['echelle','tisane','boite','cave'],
+ c2:['stylo','agenda','encrier','papier']
+};
+const noirPlaces={
+ f1:['arr','bout','rue'],f2:['ch','bib','sal'],m1:['s4','sec','at','bur'],
+ m2:['sa','bu','lt','ve'],c1:['bib','bur','ves','luc','cav'],c2:['bur','sal','etu']
+};
+const noirDocuments={
+ f1:{planning:'Planning'},
+ f2:{plan:'Plan de table'},
+ m1:{alarme:'Journal',badges:'Liste',ronde:'Registre',dette:'Courrier',offre:'Courrier',hotel:'Facture'},
+ m2:{programme:'Programme',message:'SMS'},
+ c1:{alarme:'Journal',codes:'Liste',horaire:'Horaire',dettes:'Courrier',sms:'SMS',pages:'Manuscrit',droits:'Relevé',addition:'Addition'},
+ c2:{comptes:'Relevé',lettre:'Courrier',visite:'Témoignage',rocroi:'Courrier'}
 };
 const isBakery=c=>c.id==='f1'&&c.titre==='La boulangerie cambriolée';
 // Décors d'ambiance uniquement : ces couvertures ne sont pas des pièces à conviction.
@@ -478,14 +491,30 @@ function nmCaseCover(c){
  return image&&image[0]===c.titre?'./assets/noir-mineral/couvertures/'+image[1]+'.webp':'';
 }
 function nmCaseImage(c,kind){return nmPhoto(nmCaseCover(c),kind)}
+function nmPlaceImage(g,l){
+ const ids=Object.hasOwn(noirPlaces,g.c.id)?noirPlaces[g.c.id]:null;
+ // Un lieu verrouillé ne charge pas de photo avant de devenir accessible.
+ if(!nmCaseCover(g.c)||!ids?.includes(l.id)||(g.level===3&&l.verrou&&!g.found.includes(l.verrou)))return '';
+ return nmPhoto('./assets/noir-mineral/lieux/'+g.c.id+'-'+l.id+'.webp','lieu');
+}
 function nmPieceImage(g,id){
- // N'afficher une pièce que lorsqu'elle est effectivement découverte.
- if(!g.found.includes(id))return '';
- if(isBakery(g.c))return Object.hasOwn(bakeryPictures,id)
-  ?nmPhoto('./assets/noir-mineral/boulangerie/'+bakeryPictures[id]+'.webp','piece'):'';
+ // Les photographies et les fac-similés restent masqués avant la découverte.
+ if(!g.found.includes(id)||!nmCaseCover(g.c))return '';
+ if(isBakery(g.c)&&Object.hasOwn(bakeryPictures,id))
+  return nmPhoto('./assets/noir-mineral/boulangerie/'+bakeryPictures[id]+'.webp','piece');
  const ids=Object.hasOwn(noirProofs,g.c.id)?noirProofs[g.c.id]:null;
- return nmCaseCover(g.c)&&ids?.includes(id)
-  ?nmPhoto('./assets/noir-mineral/pieces/'+g.c.id+'-'+id+'.webp','piece'):'';
+ if(ids?.includes(id))return nmPhoto('./assets/noir-mineral/pieces/'+g.c.id+'-'+id+'.webp','piece');
+ const docs=Object.hasOwn(noirDocuments,g.c.id)?noirDocuments[g.c.id]:null;
+ const type=docs&&Object.hasOwn(docs,id)?docs[id]:'';
+ const piece=g.c.indices[id];
+ if(!type||!piece)return '';
+ const words=piece.t.split(/\s+/);let excerpt='';
+ for(const word of words){
+  if(excerpt.length+word.length>135){excerpt+='…';break}
+  excerpt+=(excerpt?' ':'')+word;
+ }
+ const style=type==='SMS'?'sms':type==='Facture'||type==='Addition'?'receipt':type==='Journal'||type==='Liste'||type==='Registre'||type==='Relevé'||type==='Horaire'?'register':'letter';
+ return `<div class="nm-facsimile nm-facsimile--${style}" aria-hidden="true"><div class="nm-facsimile-paper"><span class="nm-facsimile-type">${type} · Reconstitution</span><strong>${B36.escape(piece.n)}</strong><span class="nm-facsimile-extract">${B36.escape(excerpt)}</span></div></div>`;
 }
 function nmTheme(){
  const current=document.documentElement?.dataset?.theme||'auto';
@@ -547,7 +576,7 @@ function lieuxTab(g){
   const c=g.c;
   if(g.lieu){
     const l=c.lieux.find(x=>x.id===g.lieu);
-    return `<button class="back" data-a="lieux">${ico('back',18)} Lieux</button><h2 class="sec">${l.nom}</h2><p class="muted" style="margin:0 0 12px">${l.desc}</p><div class="stack">${l.objets.map(o=>g.found.includes(o)?ev(g,o):`<button class="obj" data-a="examine" data-id="${o}">${ico('lens')}<span>${c.indices[o].n}</span><em>Examiner</em></button>`).join('')}</div>`;
+    return `<button class="back" data-a="lieux">${ico('back',18)} Lieux</button><h2 class="sec">${l.nom}</h2><p class="muted" style="margin:0 0 12px">${l.desc}</p>${nmPlaceImage(g,l)}<div class="stack">${l.objets.map(o=>g.found.includes(o)?ev(g,o):`<button class="obj" data-a="examine" data-id="${o}">${ico('lens')}<span>${c.indices[o].n}</span><em>Examiner</em></button>`).join('')}</div>`;
   }
   return briefH(g)+`<h2 class="sec">Lieux à visiter</h2><div class="stack">`+c.lieux.map(l=>{
     const lock=g.level===3&&l.verrou&&!g.found.includes(l.verrou);
