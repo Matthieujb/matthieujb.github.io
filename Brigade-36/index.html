@@ -455,7 +455,14 @@ function addClue(g,id){
 /* ---------- Ressources de présentation ---------- */
 const nmIcon=(name)=>`<span aria-hidden="true" class="nm-icon nm-${name}"></span>`;
 const bakeryPictures={porte:'porte-de-service',cles:'registre-des-cles',traces:'traces-dans-la-farine'};
-const bakeryPicture=(name,kind)=>`<img class="nm-photo nm-photo--${kind}" src="./assets/noir-mineral/boulangerie/${name}.webp" alt="" loading="lazy" decoding="async">`;
+const nmPhoto=(src,kind)=>src?`<img class="nm-photo nm-photo--${kind}" src="${src}" alt="" loading="lazy" decoding="async">`:'';
+const noirProofs={
+ f2:['coffret','vin','livre'],
+ m1:['cadre','pigment','billet'],
+ m2:['coffre','disj','gants'],
+ c1:['echelle','tisane','boite'],
+ c2:['stylo','agenda','encrier']
+};
 const isBakery=c=>c.id==='f1'&&c.titre==='La boulangerie cambriolée';
 // Décors d'ambiance uniquement : ces couvertures ne sont pas des pièces à conviction.
 const noirCovers={
@@ -469,6 +476,16 @@ function nmCaseCover(c){
  if(isBakery(c))return './assets/noir-mineral/boulangerie/boulangerie.webp';
  const image=Object.hasOwn(noirCovers,c.id)?noirCovers[c.id]:null;
  return image&&image[0]===c.titre?'./assets/noir-mineral/couvertures/'+image[1]+'.webp':'';
+}
+function nmCaseImage(c,kind){return nmPhoto(nmCaseCover(c),kind)}
+function nmPieceImage(g,id){
+ // N'afficher une pièce que lorsqu'elle est effectivement découverte.
+ if(!g.found.includes(id))return '';
+ if(isBakery(g.c))return Object.hasOwn(bakeryPictures,id)
+  ?nmPhoto('./assets/noir-mineral/boulangerie/'+bakeryPictures[id]+'.webp','piece'):'';
+ const ids=Object.hasOwn(noirProofs,g.c.id)?noirProofs[g.c.id]:null;
+ return nmCaseCover(g.c)&&ids?.includes(id)
+  ?nmPhoto('./assets/noir-mineral/pieces/'+g.c.id+'-'+id+'.webp','piece'):'';
 }
 function nmTheme(){
  const current=document.documentElement?.dataset?.theme||'auto';
@@ -519,12 +536,12 @@ function homeV(){
 
 function ev(g,id){
   const cl=g.c.indices[id],k=g.found.indexOf(id)+1;
-  const photo=isBakery(g.c)&&g.found.includes(id)&&Object.hasOwn(bakeryPictures,id)?bakeryPicture(bakeryPictures[id],'piece'):'';
+  const photo=nmPieceImage(g,id);
   return `<article class="ev">${photo}<span class="tag">Pièce n° ${String(k).padStart(2,'0')}</span><h3>${cl.n}</h3><p>${cl.t}</p>${typeof noirNetwork!=='undefined'?noirNetwork.proofButton(id):''}</article>`;
 }
 function briefH(g){
-  const c=g.c,L=LV[g.level],cover=g.brief?nmCaseCover(c):'';
-  return `<section class="brief ${L.cls}"><p class="kick">${L.nom} · Dossier ${num(c)}</p><h1 class="ct">${c.titre}</h1>${cover?`<img class="nm-photo nm-photo--cover" src="${cover}" alt="" loading="lazy" decoding="async">`:''}${g.brief?`<p>${c.intro}</p>`:''}<button class="lnk" data-a="brief">${g.brief?'Réduire le rapport':'Relire le rapport'}</button></section>`;
+  const c=g.c,L=LV[g.level],cover=g.brief?nmCaseImage(c,'cover'):'';
+  return `<section class="brief ${L.cls}"><p class="kick">${L.nom} · Dossier ${num(c)}</p><h1 class="ct">${c.titre}</h1>${cover}${g.brief?`<p>${c.intro}</p>`:''}<button class="lnk" data-a="brief">${g.brief?'Réduire le rapport':'Relire le rapport'}</button></section>`;
 }
 function lieuxTab(g){
   const c=g.c;

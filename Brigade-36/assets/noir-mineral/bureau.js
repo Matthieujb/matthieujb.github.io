@@ -47,7 +47,7 @@ const noirBureau = (() => {
     const total = CASES.length, closed = CASES.filter(c => prog[c.id]).length;
     const cta = c
       ? `<section class="nm-desk-card">
-          ${isBakery(c) ? bakeryPicture('boulangerie','desk') : ''}
+          ${nmCaseImage(c,'desk')}
           <div class="nm-desk-card-body">
             <p class="kick">Dossier ${num(c)} · ${LV[g.level].nom}</p>
             <h2 class="ct">${c.titre}</h2>
@@ -66,7 +66,7 @@ const noirBureau = (() => {
 
   function catalogueCard(c) {
     const stateKey = state(c);
-    const photo = isBakery(c) ? bakeryPicture('boulangerie','catalogue') : '';
+    const photo = nmCaseImage(c,'catalogue');
     const p = prog[c.id], g = ongoing(c);
     const label = {active:'En cours', solved:'Classée', locked:'Verrouillée',available:'Disponible'}[stateKey];
     return `<button type="button" class="card nm-catalogue-card${photo?' nm-catalogue-card--photo':''}" data-a="open" data-id="${c.id}" data-case-state="${stateKey}"${stateKey==='locked'?' disabled':''}>

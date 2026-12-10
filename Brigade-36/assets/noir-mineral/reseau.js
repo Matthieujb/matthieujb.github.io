@@ -53,7 +53,7 @@ const noirNetwork=(()=>{
  function discoveredCard(g,id){
   const piece=g.c.indices[id];
   const which=String(g.found.indexOf(id)+1).padStart(2,'0');
-  const pic=isBakery(g.c)&&Object.hasOwn(bakeryPictures,id)?bakeryPicture(bakeryPictures[id],'piece'):'';
+  const pic=nmPieceImage(g,id);
   return `<article class="nm-net-source"><p class="kick">Pièce ${which} · Découverte</p><h3 class="ct">${piece.n}</h3>${pic}<p>${piece.t||'Cette pièce est dans votre carnet.'}</p></article>`;
  }
  function detail(g,m,v){
