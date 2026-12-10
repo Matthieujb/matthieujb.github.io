@@ -1,9 +1,12 @@
-const CACHE='brigade36-pwa-v17-noir-mineral-stable';
+const CACHE='brigade36-pwa-v18-couvertures';
 const SHELL=['./','./index.html','./manifest.webmanifest','./icons/icon.svg','./game-extension.js','./score.js','./interrogations.js','./assets/noir-mineral/noir-mineral.css','./assets/noir-mineral/theme.js','./assets/noir-mineral/bureau.js','./assets/noir-mineral/reseau.js','./assets/noir-mineral/icons/bureau.svg','./assets/noir-mineral/icons/enquetes.svg','./assets/noir-mineral/icons/dossier.svg','./assets/noir-mineral/icons/profil.svg','./assets/noir-mineral/fonts/barlow-condensed-bold.woff2','./assets/noir-mineral/fonts/ibm-plex-sans.woff2','./assets/noir-mineral/fonts/ibm-plex-mono.woff2'];
+const COVERS=['./assets/noir-mineral/boulangerie/boulangerie.webp', ...[
+ 'villa-mirabelle','dame-au-miroir','black-out-au-gala','dernier-manuscrit','testament-vidal'
+].map(name=>'./assets/noir-mineral/couvertures/'+name+'.webp')];
 const home=new URL('./',self.registration.scope);
 
 self.addEventListener('install',event=>{
- event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(SHELL)).then(()=>self.skipWaiting()));
+ event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll([...SHELL,...COVERS])).then(()=>self.skipWaiting()));
 });
 self.addEventListener('activate',event=>{
  event.waitUntil((async()=>{

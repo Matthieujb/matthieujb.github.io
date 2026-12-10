@@ -457,6 +457,19 @@ const nmIcon=(name)=>`<span aria-hidden="true" class="nm-icon nm-${name}"></span
 const bakeryPictures={porte:'porte-de-service',cles:'registre-des-cles',traces:'traces-dans-la-farine'};
 const bakeryPicture=(name,kind)=>`<img class="nm-photo nm-photo--${kind}" src="./assets/noir-mineral/boulangerie/${name}.webp" alt="" loading="lazy" decoding="async">`;
 const isBakery=c=>c.id==='f1'&&c.titre==='La boulangerie cambriolée';
+// Décors d'ambiance uniquement : ces couvertures ne sont pas des pièces à conviction.
+const noirCovers={
+ f2:['Le collier de la Villa Mirabelle','villa-mirabelle'],
+ m1:['La Dame au miroir','dame-au-miroir'],
+ m2:['Black-out au gala','black-out-au-gala'],
+ c1:['Le dernier manuscrit','dernier-manuscrit'],
+ c2:['Le testament Vidal','testament-vidal']
+};
+function nmCaseCover(c){
+ if(isBakery(c))return './assets/noir-mineral/boulangerie/boulangerie.webp';
+ const image=Object.hasOwn(noirCovers,c.id)?noirCovers[c.id]:null;
+ return image&&image[0]===c.titre?'./assets/noir-mineral/couvertures/'+image[1]+'.webp':'';
+}
 function nmTheme(){
  const current=document.documentElement?.dataset?.theme||'auto';
  return `<label class="nm-theme"><span>Thème</span><select data-nm-theme aria-label="Thème">${[['auto','Système'],['light','Clair'],['dark','Sombre']].map(([value,label])=>`<option value="${value}" ${value===current?'selected':''}>${label}</option>`).join('')}</select></label>`;
@@ -464,10 +477,10 @@ function nmTheme(){
 
 /* Ouverture visuelle du dossier : les réglages et le lancement restent séparés. */
 function nmDossierOpening(c){
- const number=num(c), cover=isBakery(c);
+ const number=num(c), cover=nmCaseCover(c);
  const counts=[[c.suspects.length,'personne','personnes'],[c.lieux.length,'lieu','lieux'],[Object.keys(c.indices).length,'pièce','pièces']];
  return `<section class="nm-opening${cover?' nm-opening--photo':''}" aria-labelledby="nm-opening-title">
-  ${cover ? '<img class="nm-opening-image" src="./assets/noir-mineral/boulangerie/boulangerie.webp" alt="" fetchpriority="high">' : `<span class="nm-opening-stamp" aria-hidden="true">${number}</span>`}
+  ${cover ? `<img class="nm-opening-image" src="${cover}" alt="" fetchpriority="high">` : `<span class="nm-opening-stamp" aria-hidden="true">${number}</span>`}
   <div class="nm-opening-copy"><p class="kick">Dossier ${number} · Complexité ${c.niv} sur 5</p>
    <h1 id="nm-opening-title">${c.titre}</h1><p class="nm-opening-summary">${c.accroche}</p></div>
  </section>
@@ -510,8 +523,8 @@ function ev(g,id){
   return `<article class="ev">${photo}<span class="tag">Pièce n° ${String(k).padStart(2,'0')}</span><h3>${cl.n}</h3><p>${cl.t}</p>${typeof noirNetwork!=='undefined'?noirNetwork.proofButton(id):''}</article>`;
 }
 function briefH(g){
-  const c=g.c,L=LV[g.level];
-  return `<section class="brief ${L.cls}"><p class="kick">${L.nom} · Dossier ${num(c)}</p><h1 class="ct">${c.titre}</h1>${g.brief&&isBakery(c)?bakeryPicture('boulangerie','cover'):''}${g.brief?`<p>${c.intro}</p>`:''}<button class="lnk" data-a="brief">${g.brief?'Réduire le rapport':'Relire le rapport'}</button></section>`;
+  const c=g.c,L=LV[g.level],cover=g.brief?nmCaseCover(c):'';
+  return `<section class="brief ${L.cls}"><p class="kick">${L.nom} · Dossier ${num(c)}</p><h1 class="ct">${c.titre}</h1>${cover?`<img class="nm-photo nm-photo--cover" src="${cover}" alt="" loading="lazy" decoding="async">`:''}${g.brief?`<p>${c.intro}</p>`:''}<button class="lnk" data-a="brief">${g.brief?'Réduire le rapport':'Relire le rapport'}</button></section>`;
 }
 function lieuxTab(g){
   const c=g.c;
