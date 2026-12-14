@@ -152,7 +152,7 @@ h2{font:700 30px/1 var(--f-display); text-transform:uppercase; letter-spacing:.0
 </style>
 
 <script src="./assets/noir-mineral/theme.js"></script>
-<link rel="stylesheet" href="./assets/noir-mineral/noir-mineral.css?v=catalogue-mobile-1">
+<link rel="stylesheet" href="./assets/noir-mineral/noir-mineral.css?v=enquete-mobile-1">
 
 <link rel="stylesheet" href="./assets/noir-mineral/guide-link.css">
 </head>
@@ -588,8 +588,16 @@ function ev(g,id){
   return `<article class="ev">${photo}<span class="tag">Pièce n° ${String(k).padStart(2,'0')}</span><h3>${cl.n}</h3><p>${cl.t}</p>${typeof noirNetwork!=='undefined'?noirNetwork.proofButton(id):''}</article>`;
 }
 function briefH(g){
-  const c=g.c,L=LV[g.level],cover=g.brief?nmCaseImage(c,'cover'):'';
-  return `<section class="brief ${L.cls}"><p class="kick">${L.nom} · Dossier ${num(c)}</p><h1 class="ct">${c.titre}</h1>${cover}${g.brief?`<p>${c.intro}</p>`:''}<button class="lnk" data-a="brief">${g.brief?'Réduire le rapport':'Relire le rapport'}</button></section>`;
+  const c=g.c,L=LV[g.level],cover=nmCaseImage(c,'cover');
+  return `<section class="brief enquete-brief ${L.cls}"${g.brief?'':' data-rapport-reduit'}>
+   <p class="kick">${L.nom} · Dossier ${num(c)}</p><h1 class="ct">${c.titre}</h1>${cover}
+   <div class="enquete-avant">${g.brief?`<p>${c.intro}</p>`:''}<button class="lnk" data-a="brief">${g.brief?'Réduire le rapport':'Relire le rapport'}</button></div>
+   <div class="enquete-apres">
+    ${c.accroche?`<p class="enquete-accroche">${c.accroche}</p>`:''}
+    <a class="enquete-action" href="#enquete-lieux">Explorer les lieux <span aria-hidden="true">↓</span></a>
+    <details class="enquete-rapport"><summary>Lire le rapport complet</summary><p>${c.intro}</p></details>
+   </div>
+  </section>`;
 }
 function lieuxTab(g){
   const c=g.c;
@@ -597,7 +605,7 @@ function lieuxTab(g){
     const l=c.lieux.find(x=>x.id===g.lieu);
     return `<button class="back" data-a="lieux">${ico('back',18)} Lieux</button><h2 class="sec">${l.nom}</h2><p class="muted" style="margin:0 0 12px">${l.desc}</p>${nmPlaceImage(g,l)}<div class="stack">${l.objets.map(o=>g.found.includes(o)?ev(g,o):`<button class="obj" data-a="examine" data-id="${o}">${ico('lens')}<span>${c.indices[o].n}</span><em>Examiner</em></button>`).join('')}</div>`;
   }
-  return briefH(g)+`<h2 class="sec">Lieux à visiter</h2><div class="stack">`+c.lieux.map(l=>{
+  return briefH(g)+`<h2 class="sec" id="enquete-lieux" tabindex="-1">Lieux à visiter</h2><div class="stack">`+c.lieux.map(l=>{
     const lock=g.level===3&&l.verrou&&!g.found.includes(l.verrou);
     const n=l.objets.filter(o=>g.found.includes(o)).length;
     return `<button class="row" data-a="lieu" data-id="${l.id}" ${lock?'disabled':''}><span class="rt"><span class="rn">${l.nom}</span><span class="rd">${lock?'Fermé à clé. Il vous manque un renseignement pour entrer.':l.desc}</span></span><span class="rc">${lock?ico('lock',20):n+' / '+l.objets.length}</span></button>`;

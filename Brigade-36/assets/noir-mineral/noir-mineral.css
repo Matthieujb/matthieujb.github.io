@@ -207,3 +207,21 @@ h1,.ct,.verdict{font-weight:700;line-height:1.02}h1{font-size:clamp(32px,8vw,48p
   .nm-home .nm-catalogue-card::after{content:"";position:absolute;right:17px;bottom:22px;width:7px;height:7px;border-top:1.5px solid var(--accent);border-right:1.5px solid var(--accent);transform:rotate(45deg);pointer-events:none}
   .nm-home:has(.nm-filters){width:calc(100% - 24px)}
 }
+
+/* Hors mobile, le rapport et la photo gardent leur présentation habituelle. */
+.enquete-apres,[data-rapport-reduit] .nm-photo--cover{display:none}
+@media (max-width:700px){
+.enquete-avant{display:none}
+.enquete-apres,[data-rapport-reduit] .nm-photo--cover{display:block}
+.enquete-brief{margin-top:9px;padding:12px}
+.enquete-brief .ct{font-size:clamp(29px,8.5vw,36px);line-height:.98;margin:6px 0 0}
+.enquete-brief .nm-photo--cover{width:100%;height:clamp(94px,27vw,112px);aspect-ratio:auto;object-fit:cover;object-position:center 55%;margin:10px 0}
+.enquete-brief .enquete-accroche{font-size:14px;line-height:1.35;margin:5px 0 9px}
+.enquete-action{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;padding:8px 11px;text-align:left;background:var(--accent);color:var(--on-accent);font:700 15px/1.2 var(--f-body);text-decoration:none;border:1px solid var(--accent);border-radius:2px}
+.enquete-action:focus-visible,.enquete-rapport summary:focus-visible,#enquete-lieux:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.enquete-rapport{margin:0}
+.enquete-rapport summary{min-height:44px;padding:11px 1px 5px;color:var(--accent);font-size:13px;font-weight:600;cursor:pointer}
+.enquete-rapport[open]{margin-bottom:5px}
+.enquete-rapport p{font-size:14px}
+#enquete-lieux{scroll-margin-top:calc(80px + env(safe-area-inset-top,0px))}
+}
