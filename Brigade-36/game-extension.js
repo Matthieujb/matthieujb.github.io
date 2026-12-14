@@ -48,9 +48,12 @@ function newGame(c,q){
 }
 function start(id,fresh){
  const c=CASES.find(x=>x.id===id);if(!c)return;
- if(fresh)delete S.games[id];
- if(S.games[id]){S.g=S.games[id];S.view=S.g.passing?'pass':'case'}
- else {B36.setup=B36.prep(c);S.view='setup'}
+ const g=S.games[id];
+ if(g&&(!fresh||!isDossierTermine(g))){
+  S.g=g;
+  if(g.closed&&g.localVerdict){S.res=g.localVerdict;S.view='end';}
+  else {if(isDossierTermine(g)&&g.privateVerdict)g.tab='accuser';S.view=g.passing?'pass':'case';}
+ }else{B36.setup=B36.prep(c);S.view='setup';}
 }
 function caseV(){
  const g=S.g,L=LV[g.level],network=g.tab==='reseau'&&typeof noirNetwork!=='undefined',body=network?noirNetwork.view(g):g.tab==='lieux'?lieuxTab(g):g.tab==='carnet'?carnetTab(g):g.tab==='pers'?persTab(g):accTab(g);

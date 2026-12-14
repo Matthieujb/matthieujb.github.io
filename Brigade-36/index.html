@@ -160,7 +160,7 @@ h2{font:700 30px/1 var(--f-display); text-transform:uppercase; letter-spacing:.0
 <div id="app"></div>
 <div id="toast" role="status" aria-live="polite"></div>
 
-<script src="./assets/noir-mineral/bureau.js"></script>
+<script src="./assets/noir-mineral/bureau.js?v=classement-1"></script>
 <script>
 /* ---------- Niveaux ---------- */
 const LV={
@@ -439,6 +439,22 @@ let prog={};
 try{prog=JSON.parse(localStorage.getItem('brigade36')||'{}')||{}}catch(e){prog={}}
 const saveProg=()=>{try{localStorage.setItem('brigade36',JSON.stringify(prog))}catch(e){}};
 const S={view:'home',g:null,games:{},res:null};
+function isDossierTermine(g){
+ return !!g&&(g.closed===true||g.privateVerdict?.etat==='resolue'||g.privateVerdict?.etat==='close');
+}
+function dossierState(c){
+ const g=S.games[c.id];
+ if(g&&!isDossierTermine(g))return 'active';
+ if(prog[c.id]||g?.privateVerdict?.etat==='resolue'||g?.localVerdict?.win===true)return 'solved';
+ if(isDossierTermine(g))return 'closed';
+ return c.locked===true?'locked':'available';
+}
+function dossierReplay(c){
+ return '<button type="button" class="btn g" data-a="replay" data-id="'+c.id+'" aria-label="Recommencer : '+String(c.titre).replaceAll('"','&quot;')+'">Recommencer</button>';
+}
+function dossierCatalogueEntry(c,card,state){
+ return ['solved','closed'].includes(state)?'<div class="stack">'+card+dossierReplay(c)+'</div>':card;
+}
 const app=document.getElementById('app');
 let toastT;
 function toast(m){const t=document.getElementById('toast');if(!t)return;t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2600)}
@@ -554,12 +570,14 @@ function topbar(g){
  return `<header class="top${g?.tab==='reseau'?' nm-network-top':''}"><div class="wrap topin"><button class="brand" data-a="home" aria-label="${typeof noirBureau!=='undefined'&&noirBureau.isMobile()?'Retour au bureau':'Retour aux dossiers'}">${nmIcon('bureau')}<span class="nm-brand-copy"><span class="bw">Brigade 36</span><span class="bs">Quai des Orfèvres</span></span></button><div class="nm-top-tools">${chips}${nmTheme()}</div></div></header><div class="tape" aria-hidden="true">${band}</div>`;
 }
 function card(c){
-  const p=prog[c.id],run=S.games[c.id];
-  return `<button class="card" data-a="open" data-id="${c.id}"><span class="no">${nmIcon('dossier')}Dossier ${num(c)}${run?' · en cours':''}</span><span class="tt">${c.titre}</span><span class="ac">${c.accroche}</span><span class="st" aria-label="Complexité ${c.niv} sur 5">Complexité <span class="stars" aria-hidden="true">${"★".repeat(c.niv)+"☆".repeat(5-c.niv)}</span></span><span class="st">${p?`<span class="stars" aria-label="${p.s} étoiles sur 3">${stars(p.s)}</span> résolu`:`${c.suspects.length} personnes · ${c.lieux.length} lieux`}</span></button>`;
+  const p=prog[c.id],state=dossierState(c);
+  const label={active:p?' · Nouvelle partie en cours':' · En cours',solved:' · Dossier classé',closed:' · Classé sans suite'}[state]||'';
+  const entry=`<button class="card" data-a="open" data-id="${c.id}" data-case-state="${state}"${state==='locked'?' disabled':''}><span class="no">${nmIcon('dossier')}Dossier ${num(c)}${label}</span><span class="tt">${c.titre}</span><span class="ac">${c.accroche}</span><span class="st" aria-label="Complexité ${c.niv} sur 5">Complexité <span class="stars" aria-hidden="true">${"★".repeat(c.niv)+"☆".repeat(5-c.niv)}</span></span><span class="st">${p?`<span class="stars" aria-label="${p.s} étoiles sur 3">${stars(p.s)}</span> · Meilleur résultat`:`${c.suspects.length} personnes · ${c.lieux.length} lieux`}</span></button>`;
+  return dossierCatalogueEntry(c,entry,state);
 }
 function homeV(){
   if(typeof noirBureau!=='undefined'&&noirBureau.isMobile())return noirBureau.renderHome();
-  const done=CASES.filter(c=>prog[c.id]).length;
+  const done=CASES.filter(c=>prog[c.id]||dossierState(c)==='solved').length;
   const lv=[1,2,3].map(n=>{const L=LV[n];return `<section class="lvl ${L.cls}" data-category="${n}"><div class="lvlh">${CH(n)}<h2>${L.nom}</h2></div><p class="rule">${L.regle}</p><div class="cards">${CASES.filter(c=>n===3?c.niv>=3&&c.niv<=5:c.niv===n).map(card).join('')}</div></section>`}).join('');
   return topbar(null)+`<main class="wrap"><section class="hero"><p class="kick nm-caption">${nmIcon('enquetes')}Brigade criminelle · ${done} sur ${CASES.length} dossiers résolus</p><h1>Qui est le coupable ?</h1><p class="lead">Visitez les lieux, examinez les pièces, interrogez chaque personne et confrontez-la à votre carnet. Plus le grade est élevé, moins on vous pardonne.</p></section><a class="b36-guide-link" href="./comment-jouer.html?depuis=enquetes"><span aria-hidden="true">?</span> Comment jouer <span aria-hidden="true">›</span></a>${lv}</main>`;
 }
@@ -646,7 +664,7 @@ function caseV(){
 function baseEndV(){
   const g=S.g,c=g.c,r=S.res,s=c.suspects.find(x=>x.id===c.solution.coupable);
   const idx=CASES.indexOf(c),nx=CASES[idx+1];
-  return topbar(null)+`<main class="wrap"><section class="hero"><p class="kick">Dossier ${num(c)} · ${c.titre}</p><h1 class="verdict ${r.win?'win':'lose'}">${r.win?'Affaire classée':'Classée sans suite'}</h1>${r.win?`<p class="stars big-stars" aria-label="${r.stars} étoiles sur 3">${stars(r.stars)}</p>`:'<p class="lead">Le juge d’instruction a refusé vos accusations. Voici ce qui s’était réellement passé.</p>'}</section><section class="brief"><p class="kick">Le coupable</p><h2 class="ct" style="margin-top:6px">${s.nom}</h2><p>${c.solution.expl}</p></section><p class="rule" style="margin-top:14px">Essais ratés : ${g.errs} · Conseils utilisés : ${g.hints} · Pièces trouvées : ${g.found.length} sur ${Object.keys(c.indices).length}</p><div class="cta"><button class="btn p" data-a="replay" data-id="${c.id}">Rejouer ce dossier</button>${nx&&r.win?`<button class="btn g" data-a="open" data-id="${nx.id}">Dossier suivant : ${nx.titre}</button>`:''}<button class="btn g" data-a="home">Tous les dossiers</button></div></main>`;
+  return topbar(null)+`<main class="wrap"><section class="hero"><p class="kick">Dossier ${num(c)} · ${c.titre}</p><h1 class="verdict ${r.win?'win':'lose'}">${r.win?'Dossier classé':'Classé sans suite'}</h1>${r.win?`<p class="stars big-stars" aria-label="${r.stars} étoiles sur 3">${stars(r.stars)}</p>`:'<p class="lead">Le juge d’instruction a refusé vos accusations. Voici ce qui s’était réellement passé.</p>'}</section><section class="brief"><p class="kick">Le coupable</p><h2 class="ct" style="margin-top:6px">${s.nom}</h2><p>${c.solution.expl}</p></section><p class="rule" style="margin-top:14px">Essais ratés : ${g.errs} · Conseils utilisés : ${g.hints} · Pièces trouvées : ${g.found.length} sur ${Object.keys(c.indices).length}</p><div class="cta"><button class="btn p" data-a="replay" data-id="${c.id}">Recommencer</button>${nx&&r.win?`<button class="btn g" data-a="open" data-id="${nx.id}">Dossier suivant : ${nx.titre}</button>`:''}<button class="btn g" data-a="home">Tous les dossiers</button></div></main>`;
 }
 function render(){
   app.innerHTML=S.view==='home'?homeV():S.view==='case'?caseV():endV();
@@ -658,8 +676,11 @@ function finish(win,st){
  const breakdown=B36Score.calculate(g,win);
  const score=breakdown.stars;
  S.res={win,stars:score,points:breakdown.points,breakdown};
- delete S.games[c.id];
- if(win){prog[c.id]={s:score,points:breakdown.points};saveProg()}
+ g.closed=true;
+ g.localVerdict=S.res;
+ if(win&&(!prog[c.id]||!Number.isFinite(prog[c.id].points)||prog[c.id].points<=breakdown.points)){
+  prog[c.id]={s:score,points:breakdown.points};saveProg();
+ }
  S.view='end';
 }
 function resolve(){
@@ -695,10 +716,10 @@ loadWeeklyCases();
 </script>
 <script src="./score.js"></script>
 <script src="./assets/noir-mineral/reseau.js"></script>
-<script src="./game-extension.js"></script>
+<script src="./game-extension.js?v=classement-1"></script>
 <script src="./interrogations.js"></script>
 <script src="./b36-release-config.js"></script>
-<script src="./b36-release.js"></script>
+<script src="./b36-release.js?v=classement-1"></script>
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {

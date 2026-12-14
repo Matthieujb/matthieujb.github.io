@@ -26,7 +26,7 @@ const clos=g=>['resolue','close'].includes(g.privateVerdict?.etat);
 accTab=function(g){
  if(!prive(g))return originalAcc(g);
  const decision=g.privateVerdict;
- if(clos(g))return '<section class="brief"><p class="kick">Décision du serveur</p><h2 class="sec">Verdict</h2><p class="fb" id="b36-verdict" tabindex="-1">'+echappe(decision.texte)+'</p><p>Le carnet et les interrogatoires restent consultables.</p>'+(g.privateScore?'<p>'+g.privateScore.points+' points · '+g.privateScore.stars+' étoile(s)</p>':'')+'</section>';
+ if(clos(g))return '<section class="brief"><p class="kick">Décision du serveur</p><h2 class="sec">'+(decision.etat==='resolue'?'Dossier classé':'Classé sans suite')+'</h2><p class="fb" id="b36-verdict" tabindex="-1">'+echappe(decision.texte)+'</p><p>Le carnet et les interrogatoires restent consultables.</p>'+(g.privateScore?'<p>'+g.privateScore.points+' points · '+g.privateScore.stars+' étoile(s)</p>':'')+'<div class="cta">'+dossierReplay(g.c)+'</div></section>';
  const nb=decision?.essais??2;
  const minimum=decision?.minimum??2;
  const personnes=g.c.suspects.map(s=>'<option value="'+echappe(s.id)+'">'+echappe(s.nom)+'</option>').join('');

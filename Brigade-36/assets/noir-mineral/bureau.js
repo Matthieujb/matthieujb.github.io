@@ -1,21 +1,16 @@
 /* Noir minéral · navigation et lecture de la progression, sans écrire les sessions. */
 const noirBureau = (() => {
   const mobile = window.matchMedia('(max-width: 700px)');
-  const filters = {all:'Toutes', active:'En cours', solved:'Classées', locked:'Verrouillées'};
-  const noMatches = {all:'Aucune enquête ne correspond à ce grade.',active:'Aucune partie en cours pour ce filtre.',solved:'Aucune enquête classée pour ce filtre.',locked:'Aucune enquête verrouillée pour ce filtre.'};
+  const filters = {all:'Toutes', active:'En cours', solved:'Classées', closed:'Sans suite', locked:'Verrouillées'};
+  const noMatches = {all:'Aucune enquête ne correspond à ce grade.',active:'Aucune partie en cours pour ce filtre.',solved:'Aucune enquête classée pour ce filtre.',closed:'Aucun dossier classé sans suite pour ce filtre.',locked:'Aucune enquête verrouillée pour ce filtre.'};
   let view = new URLSearchParams(location.search).get('vue')==='enquetes' ? 'enquetes' : 'bureau', filter = 'all', grade = 'all';
 
   function ongoing(c) {
     const g = S.games[c.id];
-    return g && !g.closed ? g : null;
+    return g && !isDossierTermine(g) ? g : null;
   }
 
-  function state(c) {
-    // Une enquête n’est pas verrouillée simplement parce qu’elle est difficile.
-    if (ongoing(c)) return 'active';
-    if (prog[c.id]) return 'solved';
-    return c.locked === true ? 'locked' : 'available';
-  }
+  const state=c=>dossierState(c);
 
   function latest() {
     if (S.g && ongoing(S.g.c)) return S.g.c;
@@ -44,7 +39,7 @@ const noirBureau = (() => {
 
   function desk() {
     const c = latest(), g = c && ongoing(c);
-    const total = CASES.length, closed = CASES.filter(c => prog[c.id]).length;
+    const total = CASES.length, closed = CASES.filter(c => prog[c.id]||state(c)==='solved').length;
     const cta = c
       ? `<section class="nm-desk-card">
           ${nmCaseImage(c,'desk')}
@@ -69,12 +64,13 @@ const noirBureau = (() => {
     const stateKey = state(c);
     const photo = nmCaseImage(c,'catalogue');
     const p = prog[c.id], g = ongoing(c);
-    const label = {active:'En cours', solved:'Classée', locked:'Verrouillée',available:'Disponible'}[stateKey];
-    return `<button type="button" class="card nm-catalogue-card${photo?' nm-catalogue-card--photo':''}" data-a="open" data-id="${c.id}" data-case-state="${stateKey}"${stateKey==='locked'?' disabled':''}>
+    const label = {active:p?'Nouvelle partie en cours':'En cours', solved:'Dossier classé', closed:'Classé sans suite', locked:'Verrouillée',available:'Disponible'}[stateKey];
+    const entry=`<button type="button" class="card nm-catalogue-card${photo?' nm-catalogue-card--photo':''}" data-a="open" data-id="${c.id}" data-case-state="${stateKey}"${stateKey==='locked'?' disabled':''}>
       <span class="nm-catalogue-copy"><span class="no">${nmIcon('dossier')}Dossier ${num(c)}</span><span class="tt">${c.titre}</span>
       <span class="ac">${c.accroche}</span><span class="st" aria-label="Complexité ${c.niv} sur 5">Complexité <span class="stars" aria-hidden="true">${'★'.repeat(c.niv)+'☆'.repeat(5-c.niv)}</span></span>
       <span class="nm-case-state">${label}${g?' · '+g.found.length+' pièce(s)':''}${p?` <span class="stars" aria-label="${p.s} étoiles sur 3">${stars(p.s)}</span>`:''}</span>
       </span>${photo}</button>`;
+    return dossierCatalogueEntry(c,entry,stateKey);
   }
 
   function catalogue() {
