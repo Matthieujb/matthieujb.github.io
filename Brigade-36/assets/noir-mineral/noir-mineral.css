@@ -159,3 +159,22 @@ h1,.ct,.verdict{font-weight:700;line-height:1.02}h1{font-size:clamp(32px,8vw,48p
 .nm-facsimile--sms .nm-facsimile-extract{padding:7px 9px;border-radius:7px 7px 7px 1px;background:#e4d7b6}
 .nm-facsimile--receipt .nm-facsimile-paper{max-width:340px;border-bottom-style:dashed;background:#f7efdf}
 .nm-facsimile--register .nm-facsimile-extract{background:repeating-linear-gradient(transparent 0 15.8px,#50411c25 15.8px 16.8px)}
+/* Liens tracés par le joueur : une teinte dédiée, en plus du libellé et du motif. */
+:root{--nm-hyp:#38658a}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--nm-hyp:#a6c9e6}}
+:root[data-theme="dark"]{--nm-hyp:#a6c9e6}
+.nm-net-map .is-hypothesis{stroke:var(--nm-hyp);stroke-dasharray:11 5;stroke-width:2}
+.nm-net-map .is-active-hypothesis{stroke-width:3}
+.nm-net-hypotheses{border-top:1px solid var(--line);padding:16px;display:grid;gap:8px;min-width:0}
+.nm-net-hypotheses h3,.nm-net-hypotheses p{margin:0}
+.nm-net-hypotheses .kick{color:var(--nm-hyp)}
+.nm-net-hypotheses form{display:grid;gap:8px}
+.nm-net-hypotheses label{display:grid;gap:4px;min-width:0;font-size:14px;font-weight:650}
+.nm-net-hypotheses select{min-height:44px;width:100%;min-width:0;border:1px solid var(--line);border-radius:2px;background:var(--bg);color:var(--ink);font:inherit;padding:5px 8px}
+.nm-net-hypotheses button{min-height:44px}
+.nm-net-hypotheses ul{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.nm-net-hypotheses li{border:1px solid var(--line);border-inline-start:3px dashed var(--nm-hyp);padding:8px;overflow-wrap:anywhere}
+.nm-net-hyp-buttons{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:6px;margin-top:8px}
+.nm-net-hyp-buttons .btn{font-size:13px;padding:4px 6px}
+.nm-net-hyp-buttons [aria-pressed="true"]{border-color:var(--nm-hyp);color:var(--nm-hyp)}
+.nm-net-hypotheses :disabled{opacity:.55}
