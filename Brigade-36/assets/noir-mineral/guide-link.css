@@ -1,0 +1,4 @@
+
+.b36-guide-link{display:grid;grid-template-columns:20px 1fr 16px;align-items:center;gap:8px;min-height:48px;max-width:480px;margin:12px 0 16px;padding:8px 14px;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:2px;text-decoration:none;font-weight:650}
+.b36-guide-link span{color:var(--accent);font-weight:700}.b36-guide-link span:last-child{text-align:right}
+.b36-guide-link:focus-visible{outline:2px solid var(--accent);outline-offset:3px}

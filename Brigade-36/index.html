@@ -154,6 +154,7 @@ h2{font:700 30px/1 var(--f-display); text-transform:uppercase; letter-spacing:.0
 <script src="./assets/noir-mineral/theme.js"></script>
 <link rel="stylesheet" href="./assets/noir-mineral/noir-mineral.css">
 
+<link rel="stylesheet" href="./assets/noir-mineral/guide-link.css">
 </head>
 <body>
 <div id="app"></div>
@@ -560,7 +561,7 @@ function homeV(){
   if(typeof noirBureau!=='undefined'&&noirBureau.isMobile())return noirBureau.renderHome();
   const done=CASES.filter(c=>prog[c.id]).length;
   const lv=[1,2,3].map(n=>{const L=LV[n];return `<section class="lvl ${L.cls}" data-category="${n}"><div class="lvlh">${CH(n)}<h2>${L.nom}</h2></div><p class="rule">${L.regle}</p><div class="cards">${CASES.filter(c=>n===3?c.niv>=3&&c.niv<=5:c.niv===n).map(card).join('')}</div></section>`}).join('');
-  return topbar(null)+`<main class="wrap"><section class="hero"><p class="kick nm-caption">${nmIcon('enquetes')}Brigade criminelle · ${done} sur ${CASES.length} dossiers résolus</p><h1>Qui est le coupable ?</h1><p class="lead">Visitez les lieux, examinez les pièces, interrogez chaque personne et confrontez-la à votre carnet. Plus le grade est élevé, moins on vous pardonne.</p></section>${lv}</main>`;
+  return topbar(null)+`<main class="wrap"><section class="hero"><p class="kick nm-caption">${nmIcon('enquetes')}Brigade criminelle · ${done} sur ${CASES.length} dossiers résolus</p><h1>Qui est le coupable ?</h1><p class="lead">Visitez les lieux, examinez les pièces, interrogez chaque personne et confrontez-la à votre carnet. Plus le grade est élevé, moins on vous pardonne.</p></section><a class="b36-guide-link" href="./comment-jouer.html?depuis=enquetes"><span aria-hidden="true">?</span> Comment jouer <span aria-hidden="true">›</span></a>${lv}</main>`;
 }
 
 function ev(g,id){

@@ -3,7 +3,7 @@ const noirBureau = (() => {
   const mobile = window.matchMedia('(max-width: 700px)');
   const filters = {all:'Toutes', active:'En cours', solved:'Classées', locked:'Verrouillées'};
   const noMatches = {all:'Aucune enquête ne correspond à ce grade.',active:'Aucune partie en cours pour ce filtre.',solved:'Aucune enquête classée pour ce filtre.',locked:'Aucune enquête verrouillée pour ce filtre.'};
-  let view = 'bureau', filter = 'all', grade = 'all';
+  let view = new URLSearchParams(location.search).get('vue')==='enquetes' ? 'enquetes' : 'bureau', filter = 'all', grade = 'all';
 
   function ongoing(c) {
     const g = S.games[c.id];
@@ -61,6 +61,7 @@ const noirBureau = (() => {
           <button type="button" class="btn p" data-nm-home="enquetes">Voir les enquêtes</button>
         </div></section>`);
     return `<section class="hero nm-home-hero"><p class="kick">Votre bureau</p><h1 tabindex="-1">Qui est le coupable ?</h1></section>${cta}
+<a class="b36-guide-link" href="./comment-jouer.html?depuis=bureau"><span aria-hidden="true">?</span> Comment jouer <span aria-hidden="true">›</span></a>
       ${total ? `<section class="nm-desk-progress" aria-label="Progression du bureau"><span class="nm-desk-count">${closed} / ${total}</span><div><h2 class="ct">Vos dossiers classés</h2><p class="muted">La progression est conservée sur cet appareil.</p></div></section>` : ''}`;
   }
 
@@ -85,6 +86,7 @@ const noirBureau = (() => {
         <p class="rule">${L.regle}</p><div class="cards">${entries.map(catalogueCard).join('')}</div></section>` : '';
     }).join('');
     return `<section class="hero nm-home-hero"><p class="kick">Votre collection</p><h1 tabindex="-1">Vos enquêtes</h1></section>
+<a class="b36-guide-link" href="./comment-jouer.html?depuis=enquetes"><span aria-hidden="true">?</span> Comment jouer <span aria-hidden="true">›</span></a>
       <div class="nm-filters" role="group" aria-label="Filtrer par état">
         ${Object.entries(filters).map(([key,label])=>`<button type="button" class="nm-filter" data-nm-filter="${key}" aria-pressed="${filter===key}">${label}</button>`).join('')}
       </div>
