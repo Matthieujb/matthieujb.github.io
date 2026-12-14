@@ -1,5 +1,22 @@
 
 /* Brigade 36 : configuration et tours locaux, sans modification des six dossiers. */
+const B36_COOP_ROLES=Object.freeze({
+ terrain:Object.freeze({nom:'Éclaireur',mission:'Explorer les lieux et examiner les objets.',onglet:'lieux',raccourci:'Ouvrir les lieux'}),
+ entretien:Object.freeze({nom:'Interrogateur',mission:'Questionner les suspects et comparer leurs versions.',onglet:'pers',raccourci:'Ouvrir les personnes'}),
+ pieces:Object.freeze({nom:'Analyste',mission:'Organiser les pièces et repérer ce qui manque.',onglet:'carnet',raccourci:'Ouvrir le carnet'}),
+ liens:Object.freeze({nom:'Coordinateur',mission:'Relier les indices et préparer la synthèse de l’équipe.',onglet:'reseau',raccourci:'Ouvrir le Réseau'})
+});
+function coopRoleId(value){return typeof value==='string'&&Object.hasOwn(B36_COOP_ROLES,value)?value:'';}
+function coopRole(g,p){return g.players.length>1?B36_COOP_ROLES[coopRoleId(p?.role)]||null:null;}
+function coopRoleInput(q,i){
+ if(q.count<2)return '';
+ const id=coopRoleId(q.roles?.[i]);
+ const mission=B36_COOP_ROLES[id]?.mission||'Le joueur garde accès à toutes les actions.';
+ return `<label for="b36-role-${i}">Rôle du joueur ${i+1}</label>
+ <select id="b36-role-${i}" data-b36-role="${i}" aria-describedby="b36-role-help-${i}"><option value="">Sans rôle</option>
+ ${Object.entries(B36_COOP_ROLES).map(([v,r])=>`<option value="${v}"${v===id?' selected':''}>${r.nom}</option>`).join('')}</select>
+ <p class="b36-role-help muted" id="b36-role-help-${i}">${mission}</p>`;
+}
 const B36 = {
  setup:null, games: S.games,
  escape(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))},
@@ -10,13 +27,13 @@ const B36 = {
  next(g){for(let i=1;i<=g.players.length;i++){const n=(g.turn+i)%g.players.length;if(!g.players[n].out)return n}return g.turn},
  action(g){if(g.players.length<2)return;g.actions++;if(g.actions>=2){g.actions=0;g.turn=this.next(g);g.passing=true;S.view='pass'}},
  hint(g){if(!this.remaining(g))return;const id=g.c.solution.preuves[0],place=g.c.lieux.find(x=>x.objets.includes(id)),person=g.c.suspects.find(x=>x.id===g.c.solution.coupable);const hints=['Comparez les alibis et les déplacements.','Explorez '+(place?place.nom:'les lieux')+' et interrogez '+(person?person.nom:'les témoins')+'.','Examinez la pièce « '+g.c.indices[id].n+' ».'];g.hints++;(g.hintLog=g.hintLog||[]).push(hints[Math.min(2,g.hints-1)]);g.tab='carnet'},
- prep(c){return {id:c.id,level:c.niv,hintsAllowed:true,hintLimit:LV[c.niv].conseils,count:1,mode:'coop',names:['Joueur 1']}},
+ prep(c){return {id:c.id,level:c.niv,hintsAllowed:true,hintLimit:LV[c.niv].conseils,count:1,mode:'coop',names:['Joueur 1'],roles:[]}},
  setupView(){
  const q=this.setup,c=CASES.find(x=>x.id===q.id),e=v=>this.escape(v);
  const rules={1:'Stagiaire — essais illimités, accusation simple',2:'Inspecteur — 3 essais, 1 preuve',3:'Commissaire — 2 essais, 2 preuves, lieux verrouillés'};
- return topbar(null)+'<main class="wrap b36-setup nm-opening-setup">'+nmDossierOpening(c)+'<section class="nm-opening-settings" id="nm-preparation" aria-labelledby="nm-preparation-title"><h2 class="ct" id="nm-preparation-title" tabindex="-1">Préparation du dossier</h2><p class="lead">Choisissez les règles de cette partie.</p><fieldset><legend>Difficulté</legend>'+[1,2,3].map(n=>'<label class="b36-choice"><input type="radio" name="b36-level" value="'+n+'" '+(q.level===n?'checked':'')+'> '+rules[n]+'</label>').join('')+'</fieldset><fieldset><legend>Indices</legend><label class="b36-choice"><input id="b36-hints" type="checkbox" '+(q.hintsAllowed?'checked':'')+'> Autoriser les indices</label><label for="b36-limit">Nombre de conseils (1 à 5)</label><select id="b36-limit" '+(!q.hintsAllowed?'disabled':'')+'>'+[1,2,3,4,5].map(n=>'<option '+(q.hintLimit===n?'selected':'')+' value="'+n+'">'+n+'</option>').join('')+'</select></fieldset><fieldset><legend>Joueurs</legend><label for="b36-count">Nombre de joueurs (1 à 6)</label><select id="b36-count">'+[1,2,3,4,5,6].map(n=>'<option value="'+n+'" '+(q.count===n?'selected':'')+'>'+n+'</option>').join('')+'</select>'+Array.from({length:q.count},(_,i)=>'<label for="b36-name-'+i+'">Prénom du joueur '+(i+1)+'</label><input id="b36-name-'+i+'" data-b36-name="'+i+'" maxlength="24" value="'+e(q.names[i]||'Joueur '+(i+1))+'">').join('')+'<label for="b36-mode">Mode</label><select id="b36-mode" '+(q.count===1?'disabled':'')+'><option value="coop" '+(q.mode==='coop'?'selected':'')+'>Coopératif — équipe commune</option></select></fieldset><div class="cta"><button class="btn p" data-b36="launch">Ouvrir le dossier</button><button class="btn g" data-b36="home">Retour</button></div></section></main>';
+ return topbar(null)+'<main class="wrap b36-setup nm-opening-setup">'+nmDossierOpening(c)+'<section class="nm-opening-settings" id="nm-preparation" aria-labelledby="nm-preparation-title"><h2 class="ct" id="nm-preparation-title" tabindex="-1">Préparation du dossier</h2><p class="lead">Choisissez les règles de cette partie.</p><fieldset><legend>Difficulté</legend>'+[1,2,3].map(n=>'<label class="b36-choice"><input type="radio" name="b36-level" value="'+n+'" '+(q.level===n?'checked':'')+'> '+rules[n]+'</label>').join('')+'</fieldset><fieldset><legend>Indices</legend><label class="b36-choice"><input id="b36-hints" type="checkbox" '+(q.hintsAllowed?'checked':'')+'> Autoriser les indices</label><label for="b36-limit">Nombre de conseils (1 à 5)</label><select id="b36-limit" '+(!q.hintsAllowed?'disabled':'')+'>'+[1,2,3,4,5].map(n=>'<option '+(q.hintLimit===n?'selected':'')+' value="'+n+'">'+n+'</option>').join('')+'</select></fieldset><fieldset><legend>Joueurs</legend><label for="b36-count">Nombre de joueurs (1 à 6)</label><select id="b36-count">'+[1,2,3,4,5,6].map(n=>'<option value="'+n+'" '+(q.count===n?'selected':'')+'>'+n+'</option>').join('')+'</select>'+(q.count>1?'<p class="muted b36-role-help">Les rôles sont facultatifs. Vous pouvez choisir le même rôle et accéder à toutes les actions.</p>':'')+Array.from({length:q.count},(_,i)=>'<div class="b36-role-player"><label for="b36-name-'+i+'">Prénom du joueur '+(i+1)+'</label><input id="b36-name-'+i+'" data-b36-name="'+i+'" maxlength="24" value="'+e(q.names[i]||'Joueur '+(i+1))+'">'+coopRoleInput(q,i)+'</div>').join('')+'<label for="b36-mode">Mode</label><select id="b36-mode" '+(q.count===1?'disabled':'')+'><option value="coop" '+(q.mode==='coop'?'selected':'')+'>Coopératif — équipe commune</option></select></fieldset><div class="cta"><button class="btn p" data-b36="launch">Ouvrir le dossier</button><button class="btn g" data-b36="home">Retour</button></div></section></main>';
  },
- passView(g){return topbar(null)+'<main class="wrap b36-setup"><p class="kick">Passage du téléphone</p><h1>Tour de '+this.escape(this.current(g).name)+'</h1><p class="lead">Passez le téléphone à cette personne. Le dossier reste masqué jusqu’à sa confirmation.</p><button class="btn p" data-b36="ready">Je suis prêt</button></main>'}
+ passView(g){const player=this.current(g),role=coopRole(g,player);return topbar(null)+'<main class="wrap b36-setup"><p class="kick">Passage du téléphone</p><h1>Tour de '+this.escape(player.name)+'</h1>'+(role?'<p class="b36-role-brief"><strong>'+role.nom+'</strong><br>'+role.mission+'</p>':'')+'<p class="lead">Passez le téléphone à cette personne. Le dossier reste masqué jusqu’à sa confirmation.</p><button class="btn p" data-b36="ready">Je suis prêt</button></main>'}
 };
 function restoreLocalGames(){try{const raw=JSON.parse(localStorage.getItem('brigade36_games_v3')||'{}');for(const [id,g] of Object.entries(raw)){const c=CASES.find(x=>x.id===id);if(c&&!S.games[id]&&Array.isArray(g.players)&&g.players.length>=1&&g.players.length<=6)S.games[id]={...g,c}}}catch(e){}}
 restoreLocalGames();
@@ -24,7 +41,10 @@ restoreLocalGames();
 const baseEnd=baseEndV;
 function newGame(c,q){
  const log={};c.suspects.forEach(x=>log[x.id]=[]);
- return {c,level:q.level,players:q.names.slice(0,q.count).map(name=>({name,found:0,accusations:0})),hintsAllowed:q.hintsAllowed,hintLimit:Math.max(1,Math.min(5,Number(q.hintLimit)||LV[q.level].conseils)),hints:0,hintLog:[],found:[],log,asked:{},shown:{},errs:0,startedAt:Date.now(),tab:'lieux',lieu:null,sus:null,picker:false,sel:null,proofs:[],confirm:false,brief:true,fb:'',turn:0,actions:0,passing:false};
+ return {c,level:q.level,players:q.names.slice(0,q.count).map((name,i)=>{
+  const role=q.count>1?coopRoleId(q.roles?.[i]):'';
+  return role?{name,found:0,accusations:0,role}:{name,found:0,accusations:0};
+ }),hintsAllowed:q.hintsAllowed,hintLimit:Math.max(1,Math.min(5,Number(q.hintLimit)||LV[q.level].conseils)),hints:0,hintLog:[],found:[],log,asked:{},shown:{},errs:0,startedAt:Date.now(),tab:'lieux',lieu:null,sus:null,picker:false,sel:null,proofs:[],confirm:false,brief:true,fb:'',turn:0,actions:0,passing:false};
 }
 function start(id,fresh){
  const c=CASES.find(x=>x.id===id);if(!c)return;
@@ -34,7 +54,9 @@ function start(id,fresh){
 }
 function caseV(){
  const g=S.g,L=LV[g.level],network=g.tab==='reseau'&&typeof noirNetwork!=='undefined',body=network?noirNetwork.view(g):g.tab==='lieux'?lieuxTab(g):g.tab==='carnet'?carnetTab(g):g.tab==='pers'?persTab(g):accTab(g);
- const band=g.players.length>1?'<div class="b36-turn" role="status">Tour de '+B36.escape(g.players[g.turn].name)+' · '+(2-g.actions)+' action(s) restante(s)</div>':'';
+ const player=B36.current(g),role=coopRole(g,player);
+ const shortcut=role&&g.tab!==role.onglet&&(role.onglet!=='reseau'||typeof noirNetwork!=='undefined')?'<button class="btn g b36-role-shortcut" type="button" data-a="tab" data-id="'+role.onglet+'">'+role.raccourci+'</button>':'';
+ const band=g.players.length>1?'<div class="b36-turn"><div role="status">Tour de '+B36.escape(player.name)+(role?' · '+role.nom:'')+' · '+(2-g.actions)+' action(s) restante(s)</div>'+shortcut+'</div>':'';
  return topbar(g)+'<main class="wrap main '+L.cls+(network?' nm-network-page':'')+'">'+band+body+'</main>'+nav(g);
 }
 function endV(){
@@ -137,6 +159,16 @@ app.addEventListener('change',e=>{
  // Ne jamais reconstruire le formulaire sur le blur d'un prénom :
  // le clic suivant sur « Ouvrir le dossier » serait perdu.
  if(t.dataset.b36Name!==undefined){q.names[+t.dataset.b36Name]=t.value;return}
+ if(t.dataset.b36Role!==undefined){
+  const i=Number(t.dataset.b36Role);
+  if(q.count>1&&Number.isInteger(i)&&i>=0&&i<q.count){
+   const id=coopRoleId(t.value);
+   q.roles[i]=id;
+   const help=document.getElementById('b36-role-help-'+i);
+   if(help)help.textContent=B36_COOP_ROLES[id]?.mission||'Le joueur garde accès à toutes les actions.';
+  }
+  return;
+ }
  if(t.name==='b36-level'){q.level=+t.value;return}
  if(t.id==='b36-limit'){q.hintLimit=+t.value;return}
  if(t.id==='b36-hints'){q.hintsAllowed=t.checked;render();return}

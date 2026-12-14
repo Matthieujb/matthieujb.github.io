@@ -178,3 +178,8 @@ h1,.ct,.verdict{font-weight:700;line-height:1.02}h1{font-size:clamp(32px,8vw,48p
 .nm-net-hyp-buttons .btn{font-size:13px;padding:4px 6px}
 .nm-net-hyp-buttons [aria-pressed="true"]{border-color:var(--nm-hyp);color:var(--nm-hyp)}
 .nm-net-hypotheses :disabled{opacity:.55}
+/* Rôles coop : affichage de la mission et raccourci facultatif. */
+.b36-setup .b36-role-player+.b36-role-player{border-top:1px solid var(--line);margin-top:12px;padding-top:4px}
+.b36-setup .b36-role-help{margin:6px 0 12px;font-size:14px;line-height:1.45}
+.b36-role-brief{border-inline-start:3px solid var(--accent);background:var(--surface);padding:12px;margin:12px 0}
+.b36-turn .b36-role-shortcut{width:auto;min-width:0;min-height:44px;margin-top:8px;font-size:14px;padding:4px 12px}
